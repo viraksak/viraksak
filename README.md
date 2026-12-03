@@ -46,7 +46,7 @@
 <!-- ======================================================== -->
 <!-- 5. CLASSIFIED AI RESEARCH LAB                            -->
 <!-- ======================================================== -->
-### 🔬 CLASSIFIED AI RESEARCH LAB
+### MY SKILLS
 
 <div align="center">
   <img src="assets/neural-core.svg" alt="Classified AI Research Lab Architecture" width="100%">
