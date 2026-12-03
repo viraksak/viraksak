@@ -53,15 +53,15 @@ def generate_contributions(
         target_day = base_date - timedelta(days=day_offset)
         is_weekend = target_day.weekday() >= 5
 
-        # 95% active on weekdays, 85% active on weekends
-        active_prob = 0.85 if is_weekend else 0.95
+        # Realistic human coding cadence: ~65% weekdays, ~30% weekends
+        active_prob = 0.30 if is_weekend else 0.65
         if random.random() > active_prob:
             continue
 
-        # 2 to 8 commits per day to generate diverse shades of green (levels 1-4)
+        # 1 to 4 commits on active days (mostly 1-2)
         num_commits = random.choices(
-            [2, 3, 4, 5, 6, 7, 8],
-            weights=[0.15, 0.25, 0.25, 0.15, 0.10, 0.06, 0.04],
+            [1, 2, 3, 4],
+            weights=[0.50, 0.30, 0.14, 0.06],
         )[0]
 
         for _ in range(num_commits):
@@ -102,19 +102,31 @@ def generate_contributions(
 
 
 def generate_daily_contributions(
-    count=3,
+    count=None,
     author_name="Viraksak Koy",
     author_email="viraksakkoy8@gmail.com",
     log_file=".github/activity.log",
 ):
-    print(f"Generating {count} daily active green contribution commits...")
     base_date = datetime.now()
+    is_weekend = base_date.weekday() >= 5
+
+    if count is None:
+        # Realistic human cadence: skip some days (~35% weekends, ~70% weekdays)
+        active_prob = 0.35 if is_weekend else 0.70
+        if random.random() > active_prob:
+            print("Rest day — skipping daily commit to keep activity natural.")
+            return
+        count = random.choices([1, 2, 3], weights=[0.55, 0.30, 0.15])[0]
+
+    print(f"Generating {count} natural daily contribution commit(s)...")
     os.makedirs(os.path.dirname(log_file), exist_ok=True)
 
+    prefixes = ["feat", "fix", "refactor", "docs", "chore"]
     for i in range(count):
         iso_date = base_date.strftime("%Y-%m-%dT%H:%M:%S+07:00")
         topic = random.choice(RESEARCH_TOPICS)
-        message = f"research: {topic} [daily pulse #{i + 1}]"
+        prefix = random.choice(prefixes)
+        message = f"{prefix}: {topic}"
 
         with open(log_file, "a", encoding="utf-8") as f:
             f.write(f"[{iso_date}] {message}\n")
@@ -130,7 +142,7 @@ def generate_daily_contributions(
         run_cmd(["git", "add", log_file])
         run_cmd(["git", "commit", "-m", f"{message} [skip ci]"], env=env)
 
-    print(f"[DONE] Successfully added {count} active green contribution commits!")
+    print(f"[DONE] Added {count} natural commit(s)!")
 
 
 if __name__ == "__main__":
@@ -138,7 +150,9 @@ if __name__ == "__main__":
 
     if "--daily" in sys.argv:
         idx = sys.argv.index("--daily")
-        num = int(sys.argv[idx + 1]) if len(sys.argv) > idx + 1 else 3
-        generate_daily_contributions(count=num)
+        if idx + 1 < len(sys.argv) and sys.argv[idx + 1].isdigit():
+            generate_daily_contributions(count=int(sys.argv[idx + 1]))
+        else:
+            generate_daily_contributions(count=None)
     else:
         generate_contributions(days=365)

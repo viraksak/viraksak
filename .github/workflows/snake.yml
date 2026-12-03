@@ -2,8 +2,8 @@ name: Generate Contribution Snake
 
 on:
   schedule:
-    # Run every 12 hours
-    - cron: "0 */12 * * *"
+    # Run once a day (14:00 UTC / 21:00 ICT)
+    - cron: "0 14 * * *"
   workflow_dispatch:
   push:
     branches:
@@ -24,11 +24,12 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
 
-      - name: Maintain Active Green Contribution Streak
+      - name: Maintain Natural Daily Activity
+        if: github.event_name == 'schedule'
         run: |
           git config user.name "Viraksak Koy"
           git config user.email "viraksakkoy8@gmail.com"
-          python scripts/generate_activity.py --daily 5
+          python scripts/generate_activity.py --daily
           git push origin main || echo "Push skipped"
 
       - name: Generate GitHub Contribution Grid Snake Plots
