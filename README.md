@@ -44,30 +44,6 @@
   <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
 </div>
 
-<div align="center">
-
-#### 🔹 PROGRAMMING LANGUAGES
-
-<img src="assets/skills-languages.svg" alt="Programming Languages Constellation" width="100%" />
-
-#### 🔹 DATA SCIENCE & ANALYTICS
-
-<img src="assets/skills-datascience.svg" alt="Data Science and Analytics Constellation" width="100%" />
-
-#### 🔹 AI / MACHINE LEARNING & COMPUTER VISION
-
-<img src="assets/skills-aiml.svg" alt="AI Machine Learning and Computer Vision Constellation" width="100%" />
-
-#### 🔹 WEB, BACKEND & DATABASES
-
-<img src="assets/skills-web.svg" alt="Web Backend and Databases Constellation" width="100%" />
-
-#### 🔹 TOOLS & DEVOPS
-
-<img src="assets/skills-devops.svg" alt="Tools and DevOps Constellation" width="100%" />
-
-</div>
-
 ---
 
 <!-- ======================================================== -->
