@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viraksak KOY — SkillGraph</title>
+<style>
+:root{--bg:#07090f;--panel:rgba(16,19,29,.86);--line:#222838;--text:#e6e9f2;--mute:#8089a0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:12px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+canvas#graph{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:fixed;left:16px;top:14px;pointer-events:none}
+h1{font-size:18px;font-weight:650}
+.sub{color:var(--mute);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;backdrop-filter:blur(8px)}
+.col{position:fixed;display:flex;flex-direction:column;gap:10px;width:168px;max-height:calc(100% - 90px);overflow:auto;scrollbar-width:none}
+#left{left:14px;top:66px}
+#right{right:14px;top:66px;max-height:calc(100% - 200px)}
+h2{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #8b5cf6;outline-offset:1px}
+.row{display:flex;align-items:center;gap:8px;width:100%;padding:5px 7px;border-radius:6px;text-align:left}
+.row span:last-child{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+button.row:hover{background:#1a1f2e}
+.row[aria-pressed=true]{background:#232a3d}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rel{display:flex;align-items:center;gap:8px;padding:4px 7px}
+.rel i{width:24px;border-top:2px solid #9aa3ba}
+#search{position:fixed;right:14px;top:14px;width:220px;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}
+#bar .panel{padding:4px;display:flex;align-items:center}
+#bar button{padding:6px 11px;border-radius:6px}
+#bar button:hover{background:#1a1f2e}
+#zoom{min-width:46px;text-align:center;color:var(--mute)}
+#mini{position:fixed;right:14px;bottom:14px;width:168px;height:112px;padding:0;cursor:pointer}
+#detail{position:fixed;left:50%;top:60px;transform:translateX(-50%);width:min(340px,calc(100% - 28px));display:none}
+#detail b{font-size:14px}
+#detail p{margin-top:6px;color:var(--mute)}
+#detail p em{font-style:normal;color:var(--text)}
+#close{float:right;color:var(--mute);padding:0 4px;font-size:16px}
+@media (max-width:860px){.col,#mini{display:none}#search{left:14px;width:auto;top:60px}#detail{top:104px}}
+</style>
+</head>
+<body>
+<canvas id="graph" aria-label="Animated graph of Viraksak KOY skills"></canvas>
+<header><h1>Viraksak KOY — SkillGraph</h1><div class="sub" id="count"></div></header>
+<input id="search" type="search" placeholder="Search skills…  (Enter to focus)" aria-label="Search skills">
+<div class="col" id="left">
+  <div class="panel"><h2>Filter</h2><div id="filters"></div></div>
+  <div class="panel"><h2>Stats</h2><div id="stats"></div></div>
+</div>
+<div class="col" id="right">
+  <div class="panel"><h2>Relation types</h2>
+    <div class="rel"><i></i>Contains</div>
+    <div class="rel"><i style="border-color:#fff;box-shadow:0 0 6px #fff"></i>Builds on →</div>
+    <div class="rel"><i style="border-top-style:dashed"></i>Related</div>
+  </div>
+  <div class="panel"><h2>Clusters</h2><div id="clusters"></div></div>
+</div>
+<div class="panel" id="detail" role="status"></div>
+<div id="bar">
+  <div class="panel"><button id="replay">↻ Replay</button><button id="pause" aria-pressed="false">❚❚ Pause</button></div>
+  <div class="panel"><button id="out" aria-label="Zoom out">−</button><span id="zoom"></span><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+</div>
+<canvas id="mini" class="panel" aria-label="Minimap"></canvas>
+
+<script>
+const DATA = {
+  clusters: [
+    {name:"Languages", color:"#22c55e", x:210, y:335, arc:[70,315], skills:[
+      ["Python","Language",["Data","AI/ML","APIs"]],
+      ["C","Language",["Memory","Pointers"]],
+      ["C++","Language",["OOP","STL"]],
+      ["Java","Language",["OOP","JVM"]],
+      ["JavaScript","Language",["ES6+","DOM"]],
+      ["TypeScript","Language",["Types","Interfaces"]],
+      ["SQL","Language",["Joins","Indexing"]]
+    ]},
+    {name:"Data Science", color:"#38bdf8", x:470, y:145, r:46, arc:[-170,190], dist:122, skills:[
+      ["Data Science","Concept",["Pipelines","Modeling"]],
+      ["EDA","Concept",["Distributions","Outliers"]],
+      ["Statistics","Concept",["Hypothesis","Probability"]],
+      ["Data Viz","Concept",["Charts","Dashboards"]],
+      ["Analytics","Concept",["KPIs","Metrics"]],
+      ["Pandas","Library",["DataFrames","GroupBy"]],
+      ["NumPy","Library",["Arrays","Linear Algebra"]],
+      ["Matplotlib","Library",["Plots"]],
+      ["Seaborn","Library",["Statistical Plots"]],
+      ["SciPy","Library",["Optimization"]]
+    ]},
+    {name:"BI & Analytics", color:"#f59e0b", x:885, y:165, arc:[-160,165], skills:[
+      ["Plotly","Library",["Interactive"]],
+      ["Jupyter","Tool",["Notebooks"]],
+      ["Kaggle","Tool",["Datasets"]],
+      ["Excel","Tool",["Pivot Tables"]],
+      ["Tableau","Tool",["BI Dashboards"]],
+      ["BigQuery","Tool",["Cloud SQL"]],
+      ["Sheets","Tool",["Formulas"]],
+      ["Storytelling","Concept",["Insights"]]
+    ]},
+    {name:"AI / ML & CV", color:"#a855f7", x:565, y:435, r:50, arc:[-90,270], dist:128, skills:[
+      ["Machine Learning","Concept",["Regression","Classification"]],
+      ["Computer Vision","Concept",["Detection","Tracking"]],
+      ["PyTorch","Library",["Tensors","Autograd"]],
+      ["TensorFlow","Library",["Neural Nets"]],
+      ["Keras","Library",["Layers"]],
+      ["Scikit-Learn","Library",["Pipelines","Metrics"]],
+      ["OpenCV","Library",["Image Proc"]],
+      ["YOLO","Tool",["Object Detection"]],
+      ["Hugging Face","Library",["Transformers"]]
+    ]},
+    {name:"Web & Backend", color:"#00f3ff", x:915, y:520, arc:[-150,130], skills:[
+      ["Next.js","Library",["App Router","SSR"]],
+      ["FastAPI","Library",["REST","Pydantic"]],
+      ["PostgreSQL","Tool",["Relational DB"]],
+      ["Firebase","Tool",["Auth","Firestore"]],
+      ["SQL Server","Tool",["T-SQL"]]
+    ]},
+    {name:"DevOps & Tools", color:"#ec4899", x:250, y:620, arc:[-120,60], skills:[
+      ["Git","Tool",["Branching","Rebase"]],
+      ["GitHub","Tool",["Actions","CI/CD"]],
+      ["Docker","Tool",["Containers"]]
+    ]}
+  ],
+  links: [
+    ["Python","Pandas","builds"],["Python","NumPy","builds"],["Python","PyTorch","builds"],
+    ["Python","FastAPI","builds"],["Python","Machine Learning","builds"],["SQL","BigQuery","builds"],
+    ["SQL","PostgreSQL","builds"],["SQL","SQL Server","builds"],["JavaScript","Next.js","builds"],
+    ["TypeScript","Next.js","builds"],["Pandas","Scikit-Learn","builds"],["NumPy","TensorFlow","builds"],
+    ["Data Viz","Tableau","related"],["Matplotlib","Plotly","related"],["Computer Vision","OpenCV","builds"],
+    ["OpenCV","YOLO","builds"],["PyTorch","Hugging Face","builds"],["Git","GitHub","builds"],
+    ["GitHub","Docker","related"],["Docker","FastAPI","related"],["FastAPI","PostgreSQL","related"],
+    ["Jupyter","Kaggle","related"],["EDA","Data Science","builds"],["Statistics","Machine Learning","builds"],
+    ["Data Viz","Storytelling","builds"]
+  ]
+};
+const $=s=>document.querySelector(s), cv=$('#graph'), ctx=cv.getContext('2d'), mini=$('#mini'), mx=mini.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nodes=[], edges=[], byName=new Map(), rad=d=>d*Math.PI/180;
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function add(o){o.ph=rnd()*6.28;o.near=new Set();o.a=1;nodes.push(o);if(o.level<2)byName.set(o.name,o);return o}
+function link(a,b,kind){edges.push({a,b,kind,bend:(rnd()-.5)*.28,ph:rnd(),a_:1});a.near.add(b);b.near.add(a)}
+
+DATA.clusters.forEach((c,ci)=>{
+  const t0=.15+ci*.55;
+  const hub=add({name:c.name,type:'Core',level:0,c,x:c.x,y:c.y,r:c.r||42,t:t0,from:null});
+  const full=c.arc[1]-c.arc[0]>=360, n=c.skills.length;
+  c.skills.forEach(([name,type,subs=[]],i)=>{
+    const ang=rad(c.arc[0]+(c.arc[1]-c.arc[0])*(full?(i+.35)/n:n>1?i/(n-1):.5));
+    const d=(c.dist||112)+(i%2?22:-6);
+    const s=add({name,type,level:1,c,x:c.x+Math.cos(ang)*d,y:c.y+Math.sin(ang)*d,r:14,t:t0+.25+i*.09,from:hub,hub});
+    link(hub,s,'contains');
+    subs.forEach((sn,j)=>{
+      const a2=ang+(j-(subs.length-1)/2)*.55, d2=48+(j%2)*12;
+      const l=add({name:sn,type:'Topic',level:2,c,x:s.x+Math.cos(a2)*d2,y:s.y+Math.sin(a2)*d2,r:4.5,t:s.t+.35+j*.08,from:s,hub});
+      link(s,l,'contains');
+    });
+  });
+});
+DATA.links.forEach(([f,t,k])=>{const a=byName.get(f),b=byName.get(t);if(a&&b)link(a,b,k);else console.warn('Unknown skill in link',f,t)});
+
+let W,H,dpr,cam={x:600,y:420,k:1},goal={...cam},clock=0,drift=0,paused=false,hover=null,sel=null,query='',type='All',cluster=null,last=performance.now();
+const END=Math.max(...nodes.map(n=>n.t))+1;
+if(reduced){clock=END;paused=true}
+
+function bounds(){const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);return{x0:Math.min(...xs)-55,x1:Math.max(...xs)+55,y0:Math.min(...ys)-35,y1:Math.max(...ys)+40}}
+function fit(now){
+  const b=bounds(),wide=W>860,l=wide?190:6,r=wide?190:6,t=wide?50:100,bt=62;
+  const k=Math.min((W-l-r)/(b.x1-b.x0),(H-t-bt)/(b.y1-b.y0));
+  goal={k,x:(b.x0+b.x1)/2-(l-r)/2/k,y:(b.y0+b.y1)/2-(t-bt)/2/k};
+  if(now)cam={...goal};
+}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;mini.width=168*dpr;mini.height=112*dpr;fit(true)}
+addEventListener('resize',resize);
+
+const clamp=v=>Math.max(0,Math.min(1,v));
+const back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2, ease=t=>1-(1-t)**3;
+function place(n){
+  const p=clamp((clock-n.t)/.7); n.p=p;
+  const amp=reduced?0:n.level?3.5:2;
+  let x=n.x+Math.sin(drift*.7+n.ph)*amp, y=n.y+Math.cos(drift*.55+n.ph*1.3)*amp;
+  if(n.from&&p<1){const e=back(p);x=n.from.px+(x-n.from.px)*e;y=n.from.py+(y-n.from.py)*e}
+  n.px=x;n.py=y;
+}
+const matches=n=>(type==='All'||n.type===type)&&(!cluster||n.c.name===cluster)&&(!query||n.name.toLowerCase().includes(query));
+function targetAlpha(n){
+  const f=hover||sel;
+  if(f)return n===f||f.near.has(n)?1:.1;
+  return matches(n)?1:.12;
+}
+function ctrl(e){const{a,b}=e,dx=b.px-a.px,dy=b.py-a.py;return[(a.px+b.px)/2-dy*e.bend,(a.py+b.py)/2+dx*e.bend]}
+const qp=(a,c,b,t)=>(1-t)**2*a+2*(1-t)*t*c+t*t*b;
+const glows={};
+function glow(color){
+  if(glows[color])return glows[color];
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,color+'66');r.addColorStop(.4,color+'22');r.addColorStop(1,color+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return glows[color]=c;
+}
+const stars=Array.from({length:130},()=>[rnd(),rnd(),rnd()*1.2+.3,rnd()*6.28]);
+
+function draw(dt){
+  const s=1-Math.exp(-dt*10);
+  for(const k of ['x','y','k'])cam[k]+=(goal[k]-cam[k])*s;
+  nodes.forEach(n=>{place(n);n.a+=(targetAlpha(n)-n.a)*s});
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#8fa0c8';
+  for(const[x,y,r,ph]of stars){ctx.globalAlpha=.12+.1*Math.sin(drift+ph);ctx.beginPath();ctx.arc(x*W,y*H,r,0,7);ctx.fill()}
+  ctx.setTransform(dpr*cam.k,0,0,dpr*cam.k,dpr*(W/2-cam.x*cam.k),dpr*(H/2-cam.y*cam.k));
+
+  ctx.globalCompositeOperation='lighter';
+  for(const n of nodes){if(n.level>1||!n.p)continue;const R=n.r*(n.level?2.4:3.4)*(1+(n.level?0:.06*Math.sin(drift*2+n.ph)));ctx.globalAlpha=n.a*n.p*(n.level?.55:.9);ctx.drawImage(glow(n.c.color),n.px-R,n.py-R,R*2,R*2)}
+
+  const f=hover||sel;
+  for(const e of edges){
+    const{a,b,kind}=e, cross=kind!=='contains';
+    const grow=ease(clamp((clock-Math.max(a.t,b.t)-(cross?.25:0))/.8)); if(!grow)continue;
+    const hot=f&&(a===f||b===f);
+    const al=f?(hot?1:.05):Math.min(a.a,b.a);
+    const[cx,cy]=ctrl(e);
+    const g=ctx.createLinearGradient(a.px,a.py,b.px,b.py);g.addColorStop(0,a.c.color);g.addColorStop(1,b.c.color);
+    ctx.strokeStyle=g;ctx.lineWidth=(hot?1.8:kind==='builds'?1.2:.8);ctx.globalAlpha=al*(hot?.95:kind==='builds'?.6:.35);
+    ctx.setLineDash(kind==='related'?[5,5]:[]);ctx.lineDashOffset=-drift*12;
+    const t=grow;
+    ctx.beginPath();ctx.moveTo(a.px,a.py);
+    ctx.quadraticCurveTo(a.px+(cx-a.px)*t,a.py+(cy-a.py)*t,qp(a.px,cx,b.px,t),qp(a.py,cy,b.py,t));ctx.stroke();
+    if(grow<1||reduced||kind==='related'&&!hot||b.level===2&&!hot)continue;
+    const count=kind==='builds'?2:1;
+    for(let i=0;i<count;i++){
+      const u=(drift*(kind==='builds'?.28:.18)+e.ph+i/count)%1;
+      for(let j=0;j<5;j++){const v=u-j*.018;if(v<0)break;
+        ctx.globalAlpha=al*(1-j/5)*Math.sin(u*Math.PI);ctx.fillStyle=j?b.c.color:'#fff';
+        ctx.beginPath();ctx.arc(qp(a.px,cx,b.px,v),qp(a.py,cy,b.py,v),(kind==='builds'?2.3:1.6)*(1-j*.13),0,7);ctx.fill()}
+    }
+    if(kind==='builds'){
+      const v=1-(b.r+7)/Math.max(60,Math.hypot(b.px-a.px,b.py-a.py)),x=qp(a.px,cx,b.px,v),y=qp(a.py,cy,b.py,v),
+      an=Math.atan2(y-qp(a.py,cy,b.py,v-.03),x-qp(a.px,cx,b.px,v-.03));
+      ctx.globalAlpha=al*.85;ctx.fillStyle=b.c.color;ctx.beginPath();ctx.moveTo(x+Math.cos(an)*5,y+Math.sin(an)*5);
+      ctx.lineTo(x+Math.cos(an+2.5)*6,y+Math.sin(an+2.5)*6);ctx.lineTo(x+Math.cos(an-2.5)*6,y+Math.sin(an-2.5)*6);ctx.fill();
+    }
+  }
+  ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='middle';
+
+  for(const n of nodes){
+    if(!n.p)continue;
+    const r=Math.max(0,n.r*back(n.p)*(n===hover?1.18:1)), col=n.c.color;
+    ctx.globalAlpha=n.a;ctx.fillStyle='#090c14';ctx.beginPath();ctx.arc(n.px,n.py,r,0,7);ctx.fill();
+    ctx.fillStyle=col+(n.level?'33':'2b');ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=n.level?1.3:2;ctx.stroke();
+    if(!n.level){
+      ctx.lineWidth=1;
+      for(let i=0;i<2;i++){const s0=drift*(i?-.5:.8)+n.ph;ctx.globalAlpha=n.a*.65;ctx.beginPath();ctx.arc(n.px,n.py,r+5+i*5,s0,s0+(i?1.4:2.4));ctx.stroke()}
+      const pulse=(drift*.35+n.ph)%1;ctx.globalAlpha=n.a*(1-pulse)*.35;ctx.beginPath();ctx.arc(n.px,n.py,r+pulse*34,0,7);ctx.stroke();
+      ctx.globalAlpha=n.a*n.p;ctx.fillStyle='#fff';ctx.font=`600 ${n.r>45?15:12}px Inter,system-ui,sans-serif`;ctx.fillText(n.name,n.px,n.py-5);
+      ctx.fillStyle='#aab2c8';ctx.font='10px Inter,system-ui,sans-serif';ctx.fillText(`${n.c.skills.length} skills`,n.px,n.py+10);
+    }else if(n.level===1){
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(n.px,n.py,3.5,0,7);ctx.fill();
+      ctx.font='600 10.5px Inter,system-ui,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(7,9,15,.85)';ctx.globalAlpha=n.a*n.p;
+      ctx.strokeText(n.name,n.px,n.py+r+9);ctx.fillStyle='#e6e9f2';ctx.fillText(n.name,n.px,n.py+r+9);
+    }else if(cam.k>1.15||n===hover||f&&f.near.has(n)||query&&matches(n)){
+      ctx.font='9px Inter,system-ui,sans-serif';ctx.fillStyle='#c3cade';ctx.globalAlpha=n.a*n.p;ctx.fillText(n.name,n.px,n.py+12);
+    }
+  }
+  ctx.globalAlpha=1;$('#zoom').textContent=Math.round(cam.k*100)+'%';drawMini();
+}
+let mm;
+function drawMini(){
+  const b=bounds(),k=Math.min(160/(b.x1-b.x0),104/(b.y1-b.y0));mm={k,ox:84-(b.x0+b.x1)/2*k,oy:56-(b.y0+b.y1)/2*k};
+  mx.setTransform(dpr,0,0,dpr,0,0);mx.clearRect(0,0,168,112);
+  for(const n of nodes){if(!n.p)continue;mx.globalAlpha=n.a;mx.fillStyle=n.c.color;mx.beginPath();mx.arc(n.px*k+mm.ox,n.py*k+mm.oy,Math.max(1,n.r*k),0,7);mx.fill()}
+  mx.globalAlpha=.7;mx.strokeStyle='#8b93aa';mx.strokeRect((cam.x-W/2/cam.k)*k+mm.ox,(cam.y-H/2/cam.k)*k+mm.oy,W/cam.k*k,H/cam.k*k);
+}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){clock+=dt;drift+=dt}draw(dt);requestAnimationFrame(frame)}
+
+const world=(x,y)=>[(x-W/2)/cam.k+cam.x,(y-H/2)/cam.k+cam.y];
+function hit(x,y){const[wx,wy]=world(x,y);for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.p&&Math.hypot(n.px-wx,n.py-wy)<Math.max(n.r,10/cam.k))return n}return null}
+function zoomAt(f,x=W/2,y=H/2){const[wx,wy]=world(x,y),k=Math.max(.2,Math.min(4,cam.k*f));goal={k,x:wx-(x-W/2)/k,y:wy-(y-H/2)/k};cam={...goal}}
+function select(n){
+  sel=n;const d=$('#detail');if(!n){d.style.display='none';return}
+  const list=a=>a.map(x=>x.name).join(', ');
+  const pre=edges.filter(e=>e.kind==='builds'&&e.b===n).map(e=>e.a),un=edges.filter(e=>e.kind==='builds'&&e.a===n).map(e=>e.b),
+  rel=edges.filter(e=>e.kind==='related'&&(e.a===n||e.b===n)).map(e=>e.a===n?e.b:e.a),kids=edges.filter(e=>e.kind==='contains'&&e.a===n).map(e=>e.b);
+  d.innerHTML='';const x=document.createElement('button');x.id='close';x.textContent='×';x.ariaLabel='Close';x.onclick=()=>select(null);
+  const b=document.createElement('b');b.textContent=n.name;b.style.color=n.c.color;d.append(x,b);
+  [['',`${n.type} · ${n.c.name}`],['Builds on: ',list(pre)],['Unlocks: ',list(un)],['Related: ',list(rel)],['Contains: ',list(kids)]].forEach(([k,v])=>{
+    if(!v)return;const p=document.createElement('p'),em=document.createElement('em');em.textContent=v;p.append(k,em);d.append(p)});
+  d.style.display='block';
+}
+const ptr=new Map();let drag=null,moved=0,pinch=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1){moved=0;drag=hit(e.clientX,e.clientY)}else{drag=null;pinch=0;moved=99}};
+cv.onpointermove=e=>{
+  const old=ptr.get(e.pointerId);
+  if(!old){hover=hit(e.clientX,e.clientY);cv.style.cursor=hover?'pointer':'grab';return}
+  const dx=e.clientX-old[0],dy=e.clientY-old[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return}
+  moved+=Math.abs(dx)+Math.abs(dy);if(moved<4)return;
+  if(drag){const move=n=>{n.x+=dx/cam.k;n.y+=dy/cam.k;nodes.filter(c=>c.from===n).forEach(move)};move(drag)}
+  else{cam.x-=dx/cam.k;cam.y-=dy/cam.k;goal={...cam}}
+};
+cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&moved<4&&!ptr.size)select(hit(e.clientX,e.clientY));if(e.pointerType!=='mouse')hover=null;drag=null};
+cv.onpointerleave=()=>{if(!ptr.size)hover=null};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+mini.onclick=e=>{const r=mini.getBoundingClientRect();goal={k:cam.k,x:(e.clientX-r.left-mm.ox)/mm.k,y:(e.clientY-r.top-mm.oy)/mm.k}};
+$('#in').onclick=()=>zoomAt(1.25);$('#out').onclick=()=>zoomAt(.8);
+$('#fit').onclick=()=>{select(null);fit()};
+function setPaused(v){paused=v;$('#pause').textContent=v?'▶ Play':'❚❚ Pause';$('#pause').setAttribute('aria-pressed',v)}
+$('#pause').onclick=()=>setPaused(!paused);
+$('#replay').onclick=()=>{select(null);clock=0;nodes.forEach(n=>n.p=0);setPaused(false);fit()};
+$('#search').oninput=e=>{query=e.target.value.trim().toLowerCase();select(null)};
+$('#search').onkeydown=e=>{if(e.key!=='Enter'||!query)return;const n=nodes.find(matches);if(n){select(n);goal={k:Math.max(cam.k,1.4),x:n.x,y:n.y}}};
+addEventListener('keydown',e=>{if(e.key==='Escape')select(null)});
+
+function row(parent,label,count,color,onclick){
+  const b=document.createElement(onclick?'button':'div');b.className='row';
+  if(color){const i=document.createElement('i');i.className='dot';i.style.background=color;b.append(i)}
+  const a=document.createElement('span'),c=document.createElement('span');a.textContent=label;c.textContent=count;b.append(a,c);
+  if(onclick){b.onclick=()=>onclick(b);b.setAttribute('aria-pressed','false')}parent.append(b);return b;
+}
+const press=(box,on)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===on));
+const F=$('#filters');
+['All','Core','Language','Concept','Library','Tool','Topic'].forEach(t=>{
+  const b=row(F,t==='All'?'Show all':t,t==='All'?nodes.length:nodes.filter(n=>n.type===t).length,null,b=>{type=t;select(null);press(F,b)});
+  if(t==='All')b.setAttribute('aria-pressed','true');
+});
+const C=$('#clusters');
+DATA.clusters.forEach(c=>row(C,c.name,nodes.filter(n=>n.c===c).length,c.color,b=>{cluster=cluster===c.name?null:c.name;select(null);press(C,cluster?b:null)}));
+[['Nodes',nodes.length],['Edges',edges.length],['Clusters',DATA.clusters.length]].forEach(([a,b])=>row($('#stats'),a,b));
+$('#count').textContent=`${nodes.length} nodes • ${edges.length} edges`;
+
+resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
