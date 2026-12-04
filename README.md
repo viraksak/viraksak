@@ -32,24 +32,23 @@
 ---
 
 <!-- ======================================================== -->
-<!-- 4. DIGITAL DNA                                           -->
-<!-- ======================================================== -->
-### DNA
-
-<div align="center">
-  <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
-</div>
-
----
-
-<!-- ======================================================== -->
-<!-- ======================================================== -->
-<!-- 5. CLASSIFIED AI RESEARCH LAB                            -->
+<!-- 4. MY SKILLS                                             -->
 <!-- ======================================================== -->
 ### MY SKILLS
 
 <div align="center">
   <img src="assets/neural-core.svg" alt="Classified AI Research Lab Architecture" width="100%">
+</div>
+
+---
+
+<!-- ======================================================== -->
+<!-- 5. DIGITAL DNA                                           -->
+<!-- ======================================================== -->
+### DNA
+
+<div align="center">
+  <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
 </div>
 
 ---
