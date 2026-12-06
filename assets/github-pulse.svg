@@ -20,14 +20,14 @@
   <text class="p-title" x="38" y="46">Top Languages</text>
   <text class="p-sub" x="414" y="46" text-anchor="end">By repo codebase</text>
   <rect x="38" y="62" width="376" height="10" rx="5" fill="#1e293b"/>
-  <rect x="38.0" y="62" width="173.9" height="10" rx="3" fill="#38bdf8"/>
-  <rect x="211.9" y="62" width="79.6" height="10" rx="3" fill="#f59e0b"/>
-  <rect x="291.5" y="62" width="70.0" height="10" rx="3" fill="#ef4444"/>
-  <rect x="361.5" y="62" width="30.8" height="10" rx="3" fill="#facc15"/>
-  <rect x="392.3" y="62" width="11.1" height="10" rx="3" fill="#3b82f6"/>
+  <rect x="38.0" y="62" width="183.6" height="10" rx="3" fill="#38bdf8"/>
+  <rect x="221.6" y="62" width="79.6" height="10" rx="3" fill="#f59e0b"/>
+  <rect x="301.2" y="62" width="70.0" height="10" rx="3" fill="#ef4444"/>
+  <rect x="371.2" y="62" width="30.8" height="10" rx="3" fill="#facc15"/>
+  <rect x="402.0" y="62" width="11.1" height="10" rx="3" fill="#3b82f6"/>
   <circle cx="43" cy="94" r="4.5" fill="#38bdf8"/>
   <text class="p-lbl" x="54" y="98">Python</text>
-  <text class="p-pct" x="203" y="98" text-anchor="end">46.2%</text>
+  <text class="p-pct" x="203" y="98" text-anchor="end">48.8%</text>
   <circle cx="233" cy="94" r="4.5" fill="#f59e0b"/>
   <text class="p-lbl" x="244" y="98">Jupyter Notebook</text>
   <text class="p-pct" x="393" y="98" text-anchor="end">21.2%</text>
