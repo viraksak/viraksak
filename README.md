@@ -1,8 +1,5 @@
-
-
-
 <!-- ======================================================== -->
-<!-- 3D FACE POINT CLOUD // COMPUTATIONAL IDENTITY            -->
+<!-- 1. HERO // COMPUTATIONAL IDENTITY                        -->
 <!-- ======================================================== -->
 <img src="assets/face-pointcloud.gif" alt="Viraksak KOY 3D Face Point Cloud" width="100%">
 
@@ -11,8 +8,6 @@
 <!-- ======================================================== -->
 <!-- 2. IDENTITY BADGES                                       -->
 <!-- ======================================================== -->
-<div align="center">
-
 <p align="center">
   <img src="https://img.shields.io/badge/name-viraksak%20koy-00b4d8" alt="Viraksak Koy" />
   <img src="https://img.shields.io/badge/major-ai%20%26%20data%20science-9d4edd" alt="AI & Data Science" />
@@ -20,21 +15,19 @@
   <a href="https://hust.edu.vn/"><img src="https://img.shields.io/badge/university-hust-e74c3c" alt="University HUST" /></a>
 </p>
 
-</div>
-
 <br/>
 
 <!-- ======================================================== -->
-<!-- 3. GITHUB CONTRIBUTION SNAKE                             -->
+<!-- 3. CONTRIBUTION SPACE SHOOTER                            -->
 <!-- ======================================================== -->
 <img src="assets/contribution-shooter.svg" alt="GitHub Contribution Space Shooter" width="100%">
 
 ---
 
 <!-- ======================================================== -->
-<!-- 4. MY SKILLS                                             -->
+<!-- 4. TECH STACK & SKILLS                                   -->
 <!-- ======================================================== -->
-### MY SKILLS
+### 🧠 Tech Stack & Skills
 
 <div align="center">
   <img src="assets/skills-bento.svg" alt="Skills Bento Grid" width="100%">
@@ -43,9 +36,25 @@
 ---
 
 <!-- ======================================================== -->
-<!-- 5. DIGITAL DNA                                           -->
+<!-- 5. GITHUB ANALYTICS                                      -->
 <!-- ======================================================== -->
-### DNA
+### 📊 GitHub Analytics
+
+<div align="center">
+  <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
+  <br/><br/>
+  <img src="assets/github-pulse.svg" alt="Top Languages and 30-Day Activity Pulse" width="100%" />
+  <br/><br/>
+  <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=070b14&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" width="49%" />
+  <img src="assets/contribution-3d.svg" alt="3D Contributions Calendar" width="49%" />
+</div>
+
+---
+
+<!-- ======================================================== -->
+<!-- 6. DIGITAL DNA                                           -->
+<!-- ======================================================== -->
+### 🧬 Digital DNA
 
 <div align="center">
   <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
@@ -54,34 +63,14 @@
 ---
 
 <!-- ======================================================== -->
-<!-- 6. GITHUB STATS                                          -->
+<!-- 7. CONNECT                                               -->
 <!-- ======================================================== -->
-### 📊 GitHub Stats
-
 <div align="center">
-  <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=06162b&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" />
-  <br/><br/>
-  <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
-  <br/><br/>
-  <img src="assets/github-pulse.svg" alt="Top Languages and 30-Day Activity Pulse" width="100%" />
-  <br/><br/>
-  <img src="assets/contribution-3d.svg" alt="3D Contributions Calendar" width="520" />
-</div>
-
----
-
-<!-- ======================================================== -->
-<!-- 9. TERMINAL / CONTACT                                    -->
-<!-- ======================================================== -->
-
-<div align="center">
-
-<a href="https://github.com/viraksak"><img src="https://skills.syvixor.com/api/icons?i=github" width="42" height="42" alt="GitHub" title="GitHub" /></a>
-&nbsp;
-<a href="https://www.linkedin.com/in/viraksak-koy-6b068a261/"><img src="https://skills.syvixor.com/api/icons?i=linkedin" width="42" height="42" alt="LinkedIn" title="LinkedIn" /></a>
-&nbsp;
-<a href="mailto:viraksakkoy8@gmail.com"><img src="https://skills.syvixor.com/api/icons?i=gmail" width="42" height="42" alt="Email" title="viraksakkoy8@gmail.com" /></a>
-&nbsp;
-<a href="https://www.facebook.com/viraksak.koy.1"><img src="https://skills.syvixor.com/api/icons?i=facebook" width="42" height="42" alt="Facebook" title="Facebook" /></a>
-
+  <a href="https://github.com/viraksak"><img src="https://skills.syvixor.com/api/icons?i=github" width="42" height="42" alt="GitHub" title="GitHub" /></a>
+  &nbsp;
+  <a href="https://www.linkedin.com/in/viraksak-koy-6b068a261/"><img src="https://skills.syvixor.com/api/icons?i=linkedin" width="42" height="42" alt="LinkedIn" title="LinkedIn" /></a>
+  &nbsp;
+  <a href="mailto:viraksakkoy8@gmail.com"><img src="https://skills.syvixor.com/api/icons?i=gmail" width="42" height="42" alt="Email" title="viraksakkoy8@gmail.com" /></a>
+  &nbsp;
+  <a href="https://www.facebook.com/viraksak.koy.1"><img src="https://skills.syvixor.com/api/icons?i=facebook" width="42" height="42" alt="Facebook" title="Facebook" /></a>
 </div>
