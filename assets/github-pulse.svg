@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 215" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pulseBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .p-title { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #f8fafc; font-size: 14px; font-weight: 700; }
+    .p-sub { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #64748b; font-size: 11px; font-weight: 500; }
+    .p-lbl { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #cbd5e1; font-size: 11.5px; font-weight: 600; }
+    .p-pct { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #94a3b8; font-size: 11px; }
+  </style>
+  <rect width="880" height="215" rx="16" fill="url(#pulseBg)" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="20" y="20" width="412" height="175" rx="12" fill="#0d1322" stroke="#1e293b" stroke-width="1"/>
+  <text class="p-title" x="38" y="46">Top Languages</text>
+  <text class="p-sub" x="414" y="46" text-anchor="end">By repo codebase</text>
+  <rect x="38" y="62" width="376" height="10" rx="5" fill="#1e293b"/>
+  <rect x="38.0" y="62" width="173.9" height="10" rx="3" fill="#38bdf8"/>
+  <rect x="211.9" y="62" width="79.6" height="10" rx="3" fill="#f59e0b"/>
+  <rect x="291.5" y="62" width="70.0" height="10" rx="3" fill="#ef4444"/>
+  <rect x="361.5" y="62" width="30.8" height="10" rx="3" fill="#facc15"/>
+  <rect x="392.3" y="62" width="11.1" height="10" rx="3" fill="#3b82f6"/>
+  <circle cx="43" cy="94" r="4.5" fill="#38bdf8"/>
+  <text class="p-lbl" x="54" y="98">Python</text>
+  <text class="p-pct" x="203" y="98" text-anchor="end">46.2%</text>
+  <circle cx="233" cy="94" r="4.5" fill="#f59e0b"/>
+  <text class="p-lbl" x="244" y="98">Jupyter Notebook</text>
+  <text class="p-pct" x="393" y="98" text-anchor="end">21.2%</text>
+  <circle cx="43" cy="122" r="4.5" fill="#ef4444"/>
+  <text class="p-lbl" x="54" y="126">Java</text>
+  <text class="p-pct" x="203" y="126" text-anchor="end">18.6%</text>
+  <circle cx="233" cy="122" r="4.5" fill="#facc15"/>
+  <text class="p-lbl" x="244" y="126">JavaScript</text>
+  <text class="p-pct" x="393" y="126" text-anchor="end">8.2%</text>
+  <circle cx="43" cy="150" r="4.5" fill="#3b82f6"/>
+  <text class="p-lbl" x="54" y="154">TypeScript</text>
+  <text class="p-pct" x="203" y="154" text-anchor="end">3.0%</text>
+  <rect x="448" y="20" width="412" height="175" rx="12" fill="#0d1322" stroke="#1e293b" stroke-width="1"/>
+  <text class="p-title" x="466" y="46">30-Day Activity Pulse</text>
+  <text class="p-sub" x="842" y="46" text-anchor="end">30/30 active days</text>
+  <line x1="468" y1="172.0" x2="840" y2="172.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="468" y1="131.0" x2="840" y2="131.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4"/>
+  <line x1="468" y1="90.0" x2="840" y2="90.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4"/>
+  <polygon points="468.0,172.0 468.0,131.0 480.8,131.0 493.7,151.5 506.5,131.0 519.3,131.0 532.1,110.5 545.0,131.0 557.8,131.0 570.6,131.0 583.4,131.0 596.3,131.0 609.1,110.5 621.9,131.0 634.8,90.0 647.6,90.0 660.4,110.5 673.2,131.0 686.1,131.0 698.9,110.5 711.7,131.0 724.6,131.0 737.4,131.0 750.2,110.5 763.0,110.5 775.9,131.0 788.7,151.5 801.5,90.0 814.3,131.0 827.2,151.5 840.0,151.5 840.0,172.0" fill="url(#waveFill)"/>
+  <polyline points="468.0,131.0 480.8,131.0 493.7,151.5 506.5,131.0 519.3,131.0 532.1,110.5 545.0,131.0 557.8,131.0 570.6,131.0 583.4,131.0 596.3,131.0 609.1,110.5 621.9,131.0 634.8,90.0 647.6,90.0 660.4,110.5 673.2,131.0 686.1,131.0 698.9,110.5 711.7,131.0 724.6,131.0 737.4,131.0 750.2,110.5 763.0,110.5 775.9,131.0 788.7,151.5 801.5,90.0 814.3,131.0 827.2,151.5 840.0,151.5" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="468.0" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="480.8" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="493.7" cy="151.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="506.5" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="519.3" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="532.1" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="545.0" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="557.8" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="570.6" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="583.4" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="596.3" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="609.1" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="621.9" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="634.8" cy="90.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="647.6" cy="90.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="660.4" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="673.2" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="686.1" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="698.9" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="711.7" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="724.6" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="737.4" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="750.2" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="763.0" cy="110.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="775.9" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="788.7" cy="151.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="801.5" cy="90.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="814.3" cy="131.0" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="827.2" cy="151.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+  <circle cx="840.0" cy="151.5" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>
+</svg>

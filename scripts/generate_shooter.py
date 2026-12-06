@@ -330,7 +330,116 @@ def generate_isometric_calendar_svg(username="viraksak", output_path="assets/con
     print(f"Generated {output_path} ({len(grid)} 3D cells, XML valid)")
 
 
+def generate_github_pulse_svg(username="viraksak", output_path="assets/github-pulse.svg"):
+    import json
+
+    repos = json.loads(urllib.request.urlopen(f"https://api.github.com/users/{username}/repos?per_page=100", timeout=15).read())
+    lang_totals = {}
+    for r in repos:
+        if r.get("fork"):
+            continue
+        lang = r.get("language")
+        size = r.get("size", 0)
+        if lang and size > 0:
+            lang_totals[lang] = lang_totals.get(lang, 0) + size
+
+    LANG_COLORS = {
+        "Python": "#38bdf8",
+        "Jupyter Notebook": "#f59e0b",
+        "TypeScript": "#3b82f6",
+        "JavaScript": "#facc15",
+        "HTML": "#f97316",
+        "CSS": "#a855f7",
+        "C++": "#ec4899",
+        "C": "#64748b",
+        "Java": "#ef4444",
+    }
+    total_size = max(1, sum(lang_totals.values()))
+    top_langs = sorted(lang_totals.items(), key=lambda x: x[1], reverse=True)[:5]
+
+    grid = fetch_contributions(username)
+    last_30 = [lvl for _, _, lvl in grid[-30:]]
+    active_days = sum(1 for v in last_30 if v > 0)
+
+    W, H = 880, 215
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" height="100%">',
+        "  <defs>",
+        '    <linearGradient id="pulseBg" x1="0" y1="0" x2="1" y2="1">',
+        '      <stop offset="0%" stop-color="#070b14"/>',
+        '      <stop offset="100%" stop-color="#0b1220"/>',
+        "    </linearGradient>",
+        '    <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">',
+        '      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.40"/>',
+        '      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>',
+        "    </linearGradient>",
+        "  </defs>",
+        "  <style>",
+        '    .p-title { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #f8fafc; font-size: 14px; font-weight: 700; }',
+        '    .p-sub { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #64748b; font-size: 11px; font-weight: 500; }',
+        '    .p-lbl { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #cbd5e1; font-size: 11.5px; font-weight: 600; }',
+        '    .p-pct { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #94a3b8; font-size: 11px; }',
+        "  </style>",
+        f'  <rect width="{W}" height="{H}" rx="16" fill="url(#pulseBg)" stroke="#1e293b" stroke-width="1.5"/>',
+        '  <rect x="20" y="20" width="412" height="175" rx="12" fill="#0d1322" stroke="#1e293b" stroke-width="1"/>',
+        '  <text class="p-title" x="38" y="46">Top Languages</text>',
+        '  <text class="p-sub" x="414" y="46" text-anchor="end">By repo codebase</text>',
+    ]
+
+    bx, by, bw, bh = 38, 62, 376, 10
+    lines.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="5" fill="#1e293b"/>')
+    cur_x = bx
+    for lang, sz in top_langs:
+        seg_w = max(6.0, bw * (sz / total_size))
+        if cur_x + seg_w > bx + bw:
+            seg_w = max(0.0, bx + bw - cur_x)
+        col = LANG_COLORS.get(lang, "#38bdf8")
+        lines.append(f'  <rect x="{cur_x:.1f}" y="{by}" width="{seg_w:.1f}" height="{bh}" rx="3" fill="{col}"/>')
+        cur_x += seg_w
+
+    for i, (lang, sz) in enumerate(top_langs):
+        col = LANG_COLORS.get(lang, "#38bdf8")
+        pct = sz * 100.0 / total_size
+        lx = 38 + (i % 2) * 190
+        ly = 98 + (i // 2) * 28
+        lines.append(f'  <circle cx="{lx + 5}" cy="{ly - 4}" r="4.5" fill="{col}"/>')
+        lines.append(f'  <text class="p-lbl" x="{lx + 16}" y="{ly}">{lang}</text>')
+        lines.append(f'  <text class="p-pct" x="{lx + 165}" y="{ly}" text-anchor="end">{pct:.1f}%</text>')
+
+    rx, ry, rw, rh = 448, 20, 412, 175
+    lines.append(f'  <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="12" fill="#0d1322" stroke="#1e293b" stroke-width="1"/>')
+    lines.append(f'  <text class="p-title" x="{rx + 18}" y="{ry + 26}">30-Day Activity Pulse</text>')
+    lines.append(f'  <text class="p-sub" x="{rx + rw - 18}" y="{ry + 26}" text-anchor="end">{active_days}/30 active days</text>')
+
+    gx0, gy0 = rx + 20, ry + 152
+    gw, gh = rw - 40, 82
+    pts = []
+    for i, lvl in enumerate(last_30):
+        px = gx0 + (i / max(1, len(last_30) - 1)) * gw
+        py = gy0 - (lvl / 4.0) * gh
+        pts.append((px, py))
+
+    for frac in (0.0, 0.5, 1.0):
+        gy = gy0 - frac * gh
+        lines.append(f'  <line x1="{gx0}" y1="{gy:.1f}" x2="{gx0 + gw}" y2="{gy:.1f}" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 4"/>')
+
+    poly_pts = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+    area_pts = f"{gx0:.1f},{gy0:.1f} {poly_pts} {gx0 + gw:.1f},{gy0:.1f}"
+    lines.append(f'  <polygon points="{area_pts}" fill="url(#waveFill)"/>')
+    lines.append(f'  <polyline points="{poly_pts}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>')
+    for px, py in pts:
+        lines.append(f'  <circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" fill="#a855f7" stroke="#0d1322" stroke-width="1"/>')
+
+    lines.append("</svg>")
+    out = "\n".join(lines)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(out)
+    ET.fromstring(out)
+    print(f"Generated {output_path} (XML valid)")
+
+
 if __name__ == "__main__":
     generate_shooter_svg()
     generate_profile_signal_svg()
     generate_isometric_calendar_svg()
+    generate_github_pulse_svg()

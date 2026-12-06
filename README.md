@@ -32,21 +32,6 @@
 ---
 
 <!-- ======================================================== -->
-<!-- 4. GITHUB STATS                                          -->
-<!-- ======================================================== -->
-### 📊 GitHub Stats
-
-<div align="center">
-  <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=06162b&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" />
-  <br/><br/>
-  <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
-  <br/><br/>
-  <img src="assets/contribution-3d.svg" alt="3D Contributions Calendar" width="100%" />
-</div>
-
----
-
-<!-- ======================================================== -->
 <!-- 4. MY SKILLS                                             -->
 <!-- ======================================================== -->
 ### MY SKILLS
@@ -64,6 +49,23 @@
 
 <div align="center">
   <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
+</div>
+
+---
+
+<!-- ======================================================== -->
+<!-- 6. GITHUB STATS                                          -->
+<!-- ======================================================== -->
+### 📊 GitHub Stats
+
+<div align="center">
+  <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=06162b&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" />
+  <br/><br/>
+  <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
+  <br/><br/>
+  <img src="assets/github-pulse.svg" alt="Top Languages and 30-Day Activity Pulse" width="100%" />
+  <br/><br/>
+  <img src="assets/contribution-3d.svg" alt="3D Contributions Calendar" width="520" />
 </div>
 
 ---

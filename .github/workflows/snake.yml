@@ -30,10 +30,15 @@ jobs:
           git config user.name "Viraksak Koy"
           git config user.email "viraksakkoy8@gmail.com"
           python scripts/generate_activity.py --daily
-          python scripts/generate_shooter.py
-          git add assets/contribution-shooter.svg assets/profile-signal.svg assets/contribution-3d.svg
-          git diff --cached --quiet || git commit -m "chore: update contribution SVGs and profile signal [skip ci]"
           git push origin main || echo "Push skipped"
+
+      - name: Sync Real GitHub Stats & 3D Calendar
+        run: |
+          git config user.name "Viraksak Koy"
+          git config user.email "viraksakkoy8@gmail.com"
+          python scripts/generate_shooter.py
+          git add assets/contribution-shooter.svg assets/profile-signal.svg assets/contribution-3d.svg assets/github-pulse.svg
+          git diff --cached --quiet || (git commit -m "chore: sync real GitHub stats and 3D calendar [skip ci]" && git push origin main) || echo "Push skipped"
 
       - name: Generate GitHub Contribution Grid Snake Plots
         uses: Platane/snk@v3
