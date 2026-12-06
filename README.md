@@ -40,6 +40,8 @@
   <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=06162b&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" />
   <br/><br/>
   <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
+  <br/><br/>
+  <img src="assets/contribution-3d.svg" alt="3D Contributions Calendar" width="100%" />
 </div>
 
 ---
@@ -50,7 +52,7 @@
 ### MY SKILLS
 
 <div align="center">
-  <img src="assets/neural-core.svg" alt="Classified AI Research Lab Architecture" width="100%">
+  <img src="assets/skills-bento.svg" alt="Skills Bento Grid" width="100%">
 </div>
 
 ---

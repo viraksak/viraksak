@@ -31,8 +31,8 @@ jobs:
           git config user.email "viraksakkoy8@gmail.com"
           python scripts/generate_activity.py --daily
           python scripts/generate_shooter.py
-          git add assets/contribution-shooter.svg assets/profile-signal.svg
-          git diff --cached --quiet || git commit -m "chore: update contribution shooter and profile signal SVGs [skip ci]"
+          git add assets/contribution-shooter.svg assets/profile-signal.svg assets/contribution-3d.svg
+          git diff --cached --quiet || git commit -m "chore: update contribution SVGs and profile signal [skip ci]"
           git push origin main || echo "Push skipped"
 
       - name: Generate GitHub Contribution Grid Snake Plots

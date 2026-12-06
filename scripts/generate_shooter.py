@@ -242,6 +242,95 @@ def generate_profile_signal_svg(username="viraksak", output_path="assets/profile
     print(f"Generated {output_path} (XML valid)")
 
 
+def generate_isometric_calendar_svg(username="viraksak", output_path="assets/contribution-3d.svg"):
+    grid = fetch_contributions(username)
+    max_col = max(c for c, _, _ in grid)
+    num_cols = max_col + 1
+
+    # Isometric 3D bar colors: (top, left, right)
+    ISO_COLORS = {
+        0: ("#161b22", "#10141a", "#0c1015"),
+        1: ("#4ade80", "#22c55e", "#16a34a"),
+        2: ("#22c55e", "#16a34a", "#15803d"),
+        3: ("#16a34a", "#15803d", "#166534"),
+        4: ("#39ff14", "#16a34a", "#14532d"),
+    }
+    HEIGHTS = {0: 2.0, 1: 8.0, 2: 16.0, 3: 26.0, 4: 38.0}
+
+    W, H = 880, 340
+    tile_w = 10.5
+    tile_h = 5.4
+    ox = 120.0
+    oy = 148.0
+
+    # Sort painter's order: back-to-front (col + row ascending)
+    sorted_grid = sorted(grid, key=lambda item: (item[0] + item[1], item[0]))
+
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" height="100%">',
+        "  <defs>",
+        '    <linearGradient id="isoBg" x1="0" y1="0" x2="1" y2="1">',
+        '      <stop offset="0%" stop-color="#070b14"/>',
+        '      <stop offset="100%" stop-color="#0b1220"/>',
+        "    </linearGradient>",
+        "  </defs>",
+        "  <style>",
+        "    @keyframes isoWave { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }",
+    ]
+    for p in range(6):
+        delay = round(p * 0.45, 2)
+        lines.append(f"    .w{p} {{ will-change: transform; animation: isoWave 3.2s ease-in-out {delay}s infinite; }}")
+    lines.extend([
+        "  </style>",
+        f'  <rect width="{W}" height="{H}" rx="16" fill="url(#isoBg)" stroke="#1e293b" stroke-width="1.5"/>',
+    ])
+
+    for col, row, lvl in sorted_grid:
+        # Isometric projection: col goes down-right, row goes down-left (or col right-up, row down-right)
+        # Matching reference: weeks go down-right, days go down-left
+        cx = ox + col * (tile_w * 0.92) + row * (tile_w * 0.92)
+        cy = oy + col * (tile_h * 0.52) - row * (tile_h * 0.52) + 42.0
+        # Actually, let's keep it cleanly centered inside 880x340:
+        # col in 0..52, row in 0..6:
+        # x = 95 + col * 11.8 + row * 11.8
+        # y = 135 + col * 3.1 - row * 5.8
+        cx = 92.0 + col * 11.6 + row * 11.6
+        cy = 128.0 + col * 3.2 - row * 5.6
+
+        bh = HEIGHTS.get(lvl, 2.0)
+        c_top, c_left, c_right = ISO_COLORS.get(lvl, ISO_COLORS[0])
+
+        dx = 5.4
+        dy = 2.8
+
+        # Base diamond at y=cy, extruded up by bh
+        top_y = cy - bh
+        # Top face
+        p_top = f"{cx:.1f},{top_y - dy:.1f} {cx + dx:.1f},{top_y:.1f} {cx:.1f},{top_y + dy:.1f} {cx - dx:.1f},{top_y:.1f}"
+        # Left face
+        p_left = f"{cx - dx:.1f},{top_y:.1f} {cx:.1f},{top_y + dy:.1f} {cx:.1f},{cy + dy:.1f} {cx - dx:.1f},{cy:.1f}"
+        # Right face
+        p_right = f"{cx:.1f},{top_y + dy:.1f} {cx + dx:.1f},{top_y:.1f} {cx + dx:.1f},{cy:.1f} {cx:.1f},{cy + dy:.1f}"
+
+        if lvl > 0:
+            w_cls = f' class="w{(col // 3) % 6}"'
+            lines.append(f"  <g{w_cls}>")
+            lines.append(f'    <polygon points="{p_left}" fill="{c_left}"/>')
+            lines.append(f'    <polygon points="{p_right}" fill="{c_right}"/>')
+            lines.append(f'    <polygon points="{p_top}" fill="{c_top}"/>')
+            lines.append("  </g>")
+        else:
+            lines.append(f'  <polygon points="{p_top}" fill="{c_top}" stroke="#0d1117" stroke-width="0.4"/>')
+
+    lines.append("</svg>")
+    out = "\n".join(lines)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(out)
+    ET.fromstring(out)
+    print(f"Generated {output_path} ({len(grid)} 3D cells, XML valid)")
+
+
 if __name__ == "__main__":
     generate_shooter_svg()
     generate_profile_signal_svg()
+    generate_isometric_calendar_svg()
