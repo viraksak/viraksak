@@ -1,7 +1,7 @@
 """
 3D Face Point Cloud Generator
 =============================
-Author: Viraksak KOY (@hustsak)
+Author: Viraksak KOY (@viraksak)
 Theme: AI / Data Science / Computer Vision
 Visual Style: Cinematic Black + Silver
 
