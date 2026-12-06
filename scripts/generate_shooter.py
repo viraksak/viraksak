@@ -1,0 +1,247 @@
+"""
+Space Shooter GitHub Contribution Graph Generator
+=================================================
+Fetches the live GitHub contribution calendar for `viraksak` and generates
+an animated Space Shooter SVG (`assets/contribution-shooter.svg`).
+"""
+
+import os
+import random
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime
+
+LEVEL_COLORS = {
+    0: "#161b22",
+    1: "#0e4429",
+    2: "#006d32",
+    3: "#26a641",
+    4: "#39d353",
+}
+
+
+def fetch_contributions(username="viraksak"):
+    url = f"https://github.com/users/{username}/contributions"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8")
+
+    # Match <td ... data-date="YYYY-MM-DD" ... data-level="N" ...> in either attribute order
+    cells = {}
+    for m in re.finditer(r"<td\b[^>]*>", html):
+        tag = m.group(0)
+        dm = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', tag)
+        lm = re.search(r'data-level="(\d)"', tag)
+        if dm and lm:
+            cells[dm.group(1)] = int(lm.group(1))
+
+    if not cells:
+        raise RuntimeError("Could not parse contribution cells from GitHub")
+
+    sorted_dates = sorted(cells.keys())
+    # Align first date to Sunday-based column index (GitHub grid: 0=Sun..6=Sat)
+    first_dt = datetime.strptime(sorted_dates[0], "%Y-%m-%d")
+    start_dow = (first_dt.weekday() + 1) % 7  # Sun=0..Sat=6
+
+    grid = []
+    for idx, d in enumerate(sorted_dates):
+        pos = start_dow + idx
+        col = pos // 7
+        row = pos % 7
+        grid.append((col, row, cells[d]))
+    return grid
+
+
+def generate_shooter_svg(username="viraksak", output_path="assets/contribution-shooter.svg"):
+    grid = fetch_contributions(username)
+    max_col = max(c for c, _, _ in grid)
+    num_cols = max_col + 1
+
+    W, H = 880, 232
+    cell_size = 11.5
+    gap = 3.5
+    step = cell_size + gap
+    grid_w = num_cols * step - gap
+    ox = (W - grid_w) / 2.0
+    oy = 22.0
+
+    random.seed(42)
+    lines = []
+    lines.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" height="100%">')
+    lines.append("  <defs>")
+    lines.append('    <linearGradient id="shipBody" x1="0" y1="0" x2="0" y2="1">')
+    lines.append('      <stop offset="0%" stop-color="#60a5fa"/>')
+    lines.append('      <stop offset="100%" stop-color="#2563eb"/>')
+    lines.append("    </linearGradient>")
+    lines.append('    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">')
+    lines.append('      <stop offset="0%" stop-color="#fbbf24"/>')
+    lines.append('      <stop offset="100%" stop-color="#ea580c"/>')
+    lines.append("    </linearGradient>")
+    lines.append("  </defs>")
+
+    lines.append("  <style>")
+    lines.append("    @keyframes shipPatrol {")
+    lines.append(f"      0%   {{ transform: translate({ox + 60:.1f}px, 186px); }}")
+    lines.append(f"      25%  {{ transform: translate({ox + grid_w * 0.35:.1f}px, 186px); }}")
+    lines.append(f"      50%  {{ transform: translate({ox + grid_w * 0.78:.1f}px, 186px); }}")
+    lines.append(f"      75%  {{ transform: translate({ox + grid_w * 0.45:.1f}px, 186px); }}")
+    lines.append(f"      100% {{ transform: translate({ox + 60:.1f}px, 186px); }}")
+    lines.append("    }")
+    lines.append("    @keyframes laserUp {")
+    lines.append("      0%   { transform: translateY(0px); opacity: 0; }")
+    lines.append("      10%  { opacity: 1; }")
+    lines.append("      85%  { opacity: 1; }")
+    lines.append("      100% { transform: translateY(-135px); opacity: 0; }")
+    lines.append("    }")
+    lines.append("    @keyframes targetPulse {")
+    lines.append("      0%, 100% { stroke-opacity: 0.45; }")
+    lines.append("      50% { stroke-opacity: 0.95; }")
+    lines.append("    }")
+    lines.append("    .ship { will-change: transform; animation: shipPatrol 14s ease-in-out infinite; }")
+    lines.append("    .laser1 { will-change: transform, opacity; animation: laserUp 1.4s linear infinite; }")
+    lines.append("    .laser2 { will-change: transform, opacity; animation: laserUp 1.4s linear 0.7s infinite; }")
+    lines.append("    .reticle { animation: targetPulse 2.4s ease-in-out infinite; }")
+    lines.append("  </style>")
+
+    # Background card
+    lines.append(f'  <rect width="{W}" height="{H}" rx="12" fill="#0d1117"/>')
+
+    # Subtle space stars
+    lines.append('  <g fill="#64748b">')
+    for _ in range(28):
+        sx = random.randint(12, W - 12)
+        sy = random.randint(10, H - 10)
+        sr = round(random.uniform(0.6, 1.2), 2)
+        op = round(random.uniform(0.25, 0.65), 2)
+        lines.append(f'    <circle cx="{sx}" cy="{sy}" r="{sr}" opacity="{op}"/>')
+    lines.append("  </g>")
+
+    # Contribution Grid Squares
+    high_cells = []
+    lines.append("  <g>")
+    for col, row, lvl in grid:
+        x = ox + col * step
+        y = oy + row * step
+        fill = LEVEL_COLORS.get(lvl, "#161b22")
+        lines.append(f'    <rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="2.5" fill="{fill}"/>')
+        if lvl >= 3:
+            high_cells.append((x, y, lvl))
+    lines.append("  </g>")
+
+    # Target reticles around select active cells (matching reference)
+    random.seed(7)
+    reticle_cells = random.sample(high_cells, min(5, len(high_cells))) if high_cells else []
+    for rx, ry, _ in reticle_cells:
+        cx = rx + cell_size / 2
+        cy = ry + cell_size / 2
+        lines.append(f'  <circle class="reticle" cx="{cx:.1f}" cy="{cy:.1f}" r="9.5" fill="none" stroke="#4ade80" stroke-width="1.6"/>')
+
+    # Small glowing green shot-pellets along the lower lane (matching reference)
+    pellet_y = oy + 7 * step + 22
+    for px_frac, op in [(0.14, 0.35), (0.17, 0.35), (0.20, 0.35), (0.39, 0.9), (0.56, 0.8), (0.59, 0.8), (0.69, 0.75), (0.87, 0.85)]:
+        px = ox + grid_w * px_frac
+        lines.append(f'  <circle cx="{px:.1f}" cy="{pellet_y:.1f}" r="3.2" fill="#4ade80" opacity="{op}"/>')
+
+    # Animated Spaceship + Twin Lasers
+    lines.append('  <g class="ship">')
+    # Lasers firing up from ship nose
+    lines.append('    <circle class="laser1" cx="0" cy="-18" r="2.8" fill="#4ade80"/>')
+    lines.append('    <circle class="laser2" cx="0" cy="-18" r="2.8" fill="#86efac"/>')
+    # Thruster flame
+    lines.append('    <polygon points="-4,14 4,14 0,25" fill="url(#flame)"/>')
+    # Left & Right Wings
+    lines.append('    <polygon points="-11,8 -19,16 -7,12" fill="#2563eb"/>')
+    lines.append('    <polygon points="11,8 19,16 7,12" fill="#2563eb"/>')
+    # Main fuselage
+    lines.append('    <polygon points="0,-16 12,12 4,9 -4,9 -12,12" fill="url(#shipBody)"/>')
+    # Cockpit dot
+    lines.append('    <circle cx="0" cy="-1" r="3.2" fill="#e0f2fe"/>')
+    lines.append("  </g>")
+
+    lines.append("</svg>")
+
+    svg_text = "\n".join(lines)
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(svg_text)
+    ET.fromstring(svg_text)
+    print(f"Generated {output_path} ({len(grid)} cells, {num_cols} cols, XML valid)")
+
+
+def generate_profile_signal_svg(username="viraksak", output_path="assets/profile-signal.svg"):
+    import json
+
+    u = json.loads(urllib.request.urlopen(f"https://api.github.com/users/{username}", timeout=15).read())
+    repos_data = json.loads(urllib.request.urlopen(f"https://api.github.com/users/{username}/repos?per_page=100", timeout=15).read())
+    stars = sum(r.get("stargazers_count", 0) for r in repos_data)
+    repos = u.get("public_repos", 0)
+    followers = u.get("followers", 0)
+
+    # Parse total contributions from GitHub contributions page
+    html = urllib.request.urlopen(
+        urllib.request.Request(f"https://github.com/users/{username}/contributions", headers={"User-Agent": "Mozilla/5.0"}),
+        timeout=15,
+    ).read().decode("utf-8")
+    cm = re.search(r"([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year", html)
+    contribs_str = cm.group(1) if cm else "0"
+    contribs_int = int(contribs_str.replace(",", ""))
+
+    def fmt_num(n):
+        if n >= 1000:
+            return f"{n/1000:.1f}K".replace(".0K", "K")
+        return str(n)
+
+    W, H = 880, 210
+    cards = [
+        ("Stars", fmt_num(stars), "#60a5fa", min(1.0, max(0.08, stars / 100.0))),
+        ("Contributions", contribs_str, "#22d3ee", min(1.0, max(0.12, contribs_int / 1500.0))),
+        ("Repos", str(repos), "#c084fc", min(1.0, max(0.12, repos / 50.0))),
+        ("Followers", fmt_num(followers), "#4ade80", min(1.0, max(0.08, followers / 100.0))),
+    ]
+
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" height="100%">',
+        "  <defs>",
+        '    <linearGradient id="sigBg" x1="0" y1="0" x2="1" y2="1">',
+        '      <stop offset="0%" stop-color="#0a1220"/>',
+        '      <stop offset="55%" stop-color="#071219"/>',
+        '      <stop offset="100%" stop-color="#091510"/>',
+        "    </linearGradient>",
+        "  </defs>",
+        "  <style>",
+        '    .t-title { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #f8fafc; font-size: 20px; font-weight: 800; }',
+        '    .t-sub { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #94a3b8; font-size: 11.5px; }',
+        '    .t-lbl { font-family: "Inter", "Segoe UI", system-ui, sans-serif; fill: #94a3b8; font-size: 11px; font-weight: 500; }',
+        '    .t-val { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 26px; font-weight: 800; }',
+        "  </style>",
+        f'  <rect width="{W}" height="{H}" rx="16" fill="url(#sigBg)" stroke="#1e293b" stroke-width="1.5"/>',
+        '  <rect x="16" y="16" width="848" height="178" rx="12" fill="#060b14" fill-opacity="0.55" stroke="#1e293b" stroke-width="1"/>',
+        '  <text class="t-title" x="34" y="48">Profile Signal</text>',
+        '  <text class="t-sub" x="34" y="68">Live GitHub stats</text>',
+    ]
+
+    cw, ch = 188, 92
+    gap = 18
+    start_x = 34
+    cy = 84
+    for i, (lbl, val, col, frac) in enumerate(cards):
+        cx = start_x + i * (cw + gap)
+        bar_w = cw - 32
+        fill_w = max(10, bar_w * frac)
+        lines.append(f'  <rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="12" fill="#080d17" stroke="#1e293b" stroke-width="1"/>')
+        lines.append(f'  <text class="t-lbl" x="{cx + 16}" y="{cy + 24}">{lbl}</text>')
+        lines.append(f'  <text class="t-val" x="{cx + 16}" y="{cy + 58}" fill="{col}">{val}</text>')
+        lines.append(f'  <rect x="{cx + 16}" y="{cy + 72}" width="{bar_w}" height="5" rx="2.5" fill="#1e293b"/>')
+        lines.append(f'  <rect x="{cx + 16}" y="{cy + 72}" width="{fill_w:.1f}" height="5" rx="2.5" fill="{col}"/>')
+
+    lines.append("</svg>")
+    out = "\n".join(lines)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(out)
+    ET.fromstring(out)
+    print(f"Generated {output_path} (XML valid)")
+
+
+if __name__ == "__main__":
+    generate_shooter_svg()
+    generate_profile_signal_svg()

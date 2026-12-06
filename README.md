@@ -27,7 +27,20 @@
 <!-- ======================================================== -->
 <!-- 3. GITHUB CONTRIBUTION SNAKE                             -->
 <!-- ======================================================== -->
-<img src="https://raw.githubusercontent.com/viraksak/viraksak/output/github-contribution-grid-snake.gif" alt="GitHub Contribution Snake" width="100%">
+<img src="assets/contribution-shooter.svg" alt="GitHub Contribution Space Shooter" width="100%">
+
+---
+
+<!-- ======================================================== -->
+<!-- 4. GITHUB STATS                                          -->
+<!-- ======================================================== -->
+### 📊 GitHub Stats
+
+<div align="center">
+  <img src="https://streak-stats.demolab.com/?user=viraksak&theme=tokyonight&hide_border=true&background=06162b&ring=c084fc&fire=c084fc&currStreakLabel=fde047&currStreakNum=fde047&sideNums=c084fc&sideLabels=c084fc&dates=38bdf8" alt="GitHub Streak Stats" />
+  <br/><br/>
+  <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
+</div>
 
 ---
 
