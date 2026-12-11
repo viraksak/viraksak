@@ -431,7 +431,9 @@
     <rect x="824.2" y="22.0" width="11.5" height="11.5" rx="2.5" fill="#006d32"/>
     <rect x="824.2" y="37.0" width="11.5" height="11.5" rx="2.5" fill="#39d353"/>
     <rect x="824.2" y="52.0" width="11.5" height="11.5" rx="2.5" fill="#26a641"/>
-    <rect x="824.2" y="67.0" width="11.5" height="11.5" rx="2.5" fill="#161b22"/>
+    <rect x="824.2" y="67.0" width="11.5" height="11.5" rx="2.5" fill="#006d32"/>
+    <rect x="824.2" y="82.0" width="11.5" height="11.5" rx="2.5" fill="#0e4429"/>
+    <rect x="824.2" y="97.0" width="11.5" height="11.5" rx="2.5" fill="#0e4429"/>
   </g>
   <circle class="reticle" cx="755.0" cy="72.8" r="9.5" fill="none" stroke="#4ade80" stroke-width="1.6"/>
   <circle class="reticle" cx="740.0" cy="42.8" r="9.5" fill="none" stroke="#4ade80" stroke-width="1.6"/>

@@ -23,14 +23,14 @@
   <rect x="50" y="156" width="12.5" height="5" rx="2.5" fill="#60a5fa"/>
   <rect x="240" y="84" width="188" height="92" rx="12" fill="#080d17" stroke="#1e293b" stroke-width="1"/>
   <text class="t-lbl" x="256" y="108">Contributions</text>
-  <text class="t-val" x="256" y="142" fill="#22d3ee">2,125</text>
+  <text class="t-val" x="256" y="142" fill="#22d3ee">2,152</text>
   <rect x="256" y="156" width="156" height="5" rx="2.5" fill="#1e293b"/>
   <rect x="256" y="156" width="156.0" height="5" rx="2.5" fill="#22d3ee"/>
   <rect x="446" y="84" width="188" height="92" rx="12" fill="#080d17" stroke="#1e293b" stroke-width="1"/>
   <text class="t-lbl" x="462" y="108">Repos</text>
-  <text class="t-val" x="462" y="142" fill="#c084fc">18</text>
+  <text class="t-val" x="462" y="142" fill="#c084fc">19</text>
   <rect x="462" y="156" width="156" height="5" rx="2.5" fill="#1e293b"/>
-  <rect x="462" y="156" width="56.2" height="5" rx="2.5" fill="#c084fc"/>
+  <rect x="462" y="156" width="59.3" height="5" rx="2.5" fill="#c084fc"/>
   <rect x="652" y="84" width="188" height="92" rx="12" fill="#080d17" stroke="#1e293b" stroke-width="1"/>
   <text class="t-lbl" x="668" y="108">Followers</text>
   <text class="t-val" x="668" y="142" fill="#4ade80">0</text>
