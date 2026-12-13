@@ -2146,3 +2146,4 @@
 [2026-12-10T04:59:00+07:00] fix: clean and normalize dataset features
 [2026-12-11T07:03:01+07:00] refactor: fine-tune vision transformer backbone
 [2026-12-13T05:34:03+07:00] docs: add data augmentation transformations
+[2026-12-14T04:55:38+07:00] refactor: optimize YOLOv11 inference pipeline
