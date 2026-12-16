@@ -27,7 +27,7 @@
 <!-- ======================================================== -->
 <!-- 4. TECH STACK & SKILLS                                   -->
 <!-- ======================================================== -->
-### 🧠 Tech Stack & Skills
+### Skills
 
 <div align="center">
   <img src="assets/skills-bento.svg" alt="Skills Bento Grid" width="100%">
@@ -38,7 +38,7 @@
 <!-- ======================================================== -->
 <!-- 5. GITHUB ANALYTICS                                      -->
 <!-- ======================================================== -->
-### 📊 GitHub Analytics
+### GitHub Analytics
 
 <div align="center">
   <img src="assets/profile-signal.svg" alt="Profile Signal" width="100%" />
@@ -55,7 +55,7 @@
 <!-- ======================================================== -->
 <!-- 6. DIGITAL DNA                                           -->
 <!-- ======================================================== -->
-### 🧬 Digital DNA
+### Digital DNA
 
 <div align="center">
   <img src="assets/dna-helix.svg" alt="Digital DNA Helix Animation" width="100%">
