@@ -2151,3 +2151,4 @@
 [2026-12-15T11:17:51+07:00] docs: fine-tune vision transformer backbone
 [2026-12-17T18:54:04+07:00] docs: update exploratory data analysis notebooks
 [2026-12-18T18:43:17+07:00] feat: fine-tune vision transformer backbone
+[2026-12-18T18:43:17+07:00] chore: evaluate cross-validation performance
