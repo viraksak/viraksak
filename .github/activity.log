@@ -2163,3 +2163,4 @@
 [2026-12-27T18:46:18+07:00] chore: update research experiment benchmarks
 [2026-12-28T23:42:49+07:00] chore: evaluate cross-validation performance
 [2026-12-28T23:42:49+07:00] docs: profile GPU memory allocation during training
+[2026-12-29T21:07:43+07:00] fix: refactor neural model evaluation metrics
